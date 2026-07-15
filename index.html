@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercises Class 16 — Speaking Sub-skills (Part II, Q16&ndash;20)</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+
+  /* HEADER */
+  .exam-header{background:var(--navy);color:#fff;padding:1.75rem 2rem 1.5rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr;align-items:start;gap:1.5rem}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;line-height:1.2;margin-bottom:.3rem}
+  .esub{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .mpill{font-size:.7rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .65rem;color:rgba(255,255,255,.65)}
+
+  /* PROGRESS */
+  .prog-wrap{max-width:820px;margin:1.2rem auto 0;padding:0 2rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);margin-bottom:.3rem}
+  .prog-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+  /* DOTS */
+  .dots{max-width:820px;margin:.9rem auto 0;padding:0 2rem;display:flex;gap:.4rem}
+  .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.68rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:#fff}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+
+  /* MAIN */
+  .main{max-width:820px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+
+  /* SITUATION */
+  .situation{background:#f0f3fa;border-left:4px solid var(--navy);border-radius:0 6px 6px 0;padding:1rem 1.1rem;margin:1.2rem 1.5rem 0;font-size:.875rem;line-height:1.72;color:var(--ink-2)}
+  .situation-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:.55rem}
+  .situation p{margin-bottom:.5rem}
+  .situation p:last-child{margin-bottom:0}
+  .situation ul{margin:.35rem 0 .35rem 1.1rem}
+  .situation ul li{margin-bottom:.35rem}
+  .situation em{font-style:italic;color:var(--ink)}
+  .situation strong{font-weight:600;color:var(--ink)}
+
+  /* QUESTION */
+  .qhead{padding:1.3rem 1.5rem .85rem}
+  .qnum{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-bottom:.45rem;letter-spacing:.03em}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.07rem;line-height:1.65;color:var(--ink)}
+  .qstem strong{font-weight:600}
+  .qstem em{font-style:italic}
+
+  /* OPTIONS */
+  .qbody{padding:.85rem 1.5rem 1.3rem}
+  .opt{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .85rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.45rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;width:100%;text-align:left;background:var(--white);font-family:"Inter",sans-serif}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:#7b9de8;background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.7rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+
+  /* ACTIONS */
+  .acts{display:flex;align-items:center;gap:.7rem;margin-top:1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.35rem;background:var(--navy);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;font-family:"Inter",sans-serif}
+  .bcheck:disabled{opacity:.3;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.35rem;background:var(--gold);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;font-family:"Inter",sans-serif;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.74rem;font-weight:600;padding:.28rem .65rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+
+  /* EXPLANATION */
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem .95rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:.38rem}
+  .exptext{font-size:.855rem;line-height:1.7;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+
+  /* FINAL */
+  .final{display:none;background:var(--navy);color:#fff;border-radius:8px;padding:2.25rem 2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1}
+  .flbl{font-size:.84rem;color:rgba(255,255,255,.5);margin:.3rem 0 1.2rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}
+  .fstat-n{font-size:1.8rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:#fff;font-size:.8rem;font-weight:500;border:1.5px solid rgba(255,255,255,.28);border-radius:4px;cursor:pointer;font-family:"Inter",sans-serif;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.08)}
+
+  @media(max-width:540px){
+    .main,.prog-wrap,.dots{padding:0 1rem}
+    .qhead,.qbody{padding-left:1rem;padding-right:1rem}
+    .situation{margin-left:1rem;margin-right:1rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <div>
+      <p class="etag">EBR Secundaria &middot; &Aacute;rea: Ingl&eacute;s como Lengua Extranjera</p>
+      <h1 class="etitle">Exercises Class 16</h1>
+      <p class="esub">Speaking Sub-skills &mdash; Contextual Adaptation, Accuracy &amp; Argumentation &middot; Nombramiento y Ascenso Docente</p>
+      <div class="meta-row">
+        <span class="mpill">5 questions</span>
+        <span class="mpill">Part II &middot; Q16&ndash;20</span>
+        <span class="mpill">Thornbury &middot; Harmer &middot; Bailey</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-top">
+    <span id="plbl">Question 1 of 5</span>
+    <span id="ppct">20%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:20%"></div></div>
+</div>
+
+<div class="dots">
+  <div class="dot active" id="d1">16</div>
+  <div class="dot" id="d2">17</div>
+  <div class="dot" id="d3">18</div>
+  <div class="dot" id="d4">19</div>
+  <div class="dot" id="d5">20</div>
+</div>
+
+<main class="main">
+
+<!-- Q1 (Pregunta 16) -->
+<div class="qcard active" id="q1">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer question 16</div>
+    <p>Lucia&rsquo;s students are going to record two short audios: one is a voice message to a close friend inviting them to a birthday party, and the other is a phone message to a hotel receptionist asking about room availability.</p>
+    <p>Lucia wants her students to notice that both messages, although similar in purpose (inviting/asking for information), require a different way of speaking.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 16</p>
+    <p class="qstem">Which of the following instructions <strong>BEST</strong> supports Lucia&rsquo;s purpose?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q1','A')"><span class="obadge">a</span><span class="otext">&ldquo;Use exactly the same greetings and expressions in both audios so that you don&rsquo;t make mistakes.&rdquo;</span></button>
+    <button class="opt" onclick="sel(this,'q1','B')"><span class="obadge">b</span><span class="otext">&ldquo;Notice that the message to your friend can be informal and relaxed (e.g. &lsquo;Hey, wanna come to my party?&rsquo;), while the message to the receptionist should be polite and formal (e.g. &lsquo;Good afternoon, I would like to know if you have any rooms available.&rsquo;).&rdquo;</span></button>
+    <button class="opt" onclick="sel(this,'q1','C')"><span class="obadge">c</span><span class="otext">&ldquo;Focus on recording both audios without any pauses so that they sound fluent.&rdquo;</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','B',1)">Check answer</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>b</strong> desarrolla directamente la adaptación contextual: el estudiante reconoce que el registro (formal/informal) depende del interlocutor y del propósito comunicativo, competencia sociolingüística central de esta micro-habilidad. Las opciones <strong>a</strong> y <strong>c</strong> ignoran por completo la necesidad de adaptar el lenguaje al contexto social. <strong>(Thornbury, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- Q2 (Pregunta 17) -->
+<div class="qcard" id="q2">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer question 17</div>
+    <p>Renzo&rsquo;s students will simulate a job interview in pairs: one student plays the interviewer (an adult professional) and the other plays a job applicant. During rehearsal, Renzo notices some students use very casual language such as slang and short forms, as if talking to a friend.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 17</p>
+    <p class="qstem">Which of the following pieces of feedback is the <strong>MOST</strong> appropriate for Renzo to give?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q2','A')"><span class="obadge">a</span><span class="otext">&ldquo;Try to speak faster during the interview so it sounds more natural and spontaneous.&rdquo;</span></button>
+    <button class="opt" onclick="sel(this,'q2','B')"><span class="obadge">b</span><span class="otext">&ldquo;Remember that in a job interview you are speaking to someone you don&rsquo;t know in a professional context, so try to use more formal expressions instead of slang.&rdquo;</span></button>
+    <button class="opt" onclick="sel(this,'q2','C')"><span class="obadge">c</span><span class="otext">&ldquo;Make sure you correct every grammar mistake your partner makes while performing the interview.&rdquo;</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','B',2)">Check answer</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>b</strong> corrige exactamente el problema observado: el alumno no está adaptando su registro al estatus del interlocutor y al contexto formal de una entrevista de trabajo. La opción <strong>a</strong> se refiere a fluidez, no a adecuación del registro. La opción <strong>c</strong> propone corrección de errores gramaticales en vivo, lo cual, según la Clave MINEDU, debe evitarse durante una tarea comunicativa como este roleplay. <strong>(Thornbury, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- Q3 (Pregunta 18) -->
+<div class="qcard" id="q3">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer question 18</div>
+    <p>Following the PPP model, Mrs. Solano has just presented the third conditional to her students and now moves to the <strong>Practice</strong> stage, where students do a controlled drilling exercise repeating sentences with the correct form after the teacher.</p>
+    <p>While drilling, one student consistently says <em>&ldquo;If I would have known&rdquo;</em> instead of <em>&ldquo;If I had known&rdquo;</em>.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 18</p>
+    <p class="qstem">According to the teacher&rsquo;s purpose at this stage, which of the following actions is appropriate?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q3','A')"><span class="obadge">a</span><span class="otext">The teacher should ignore the mistake and let the student continue speaking, since correcting errors is never appropriate in a speaking class.</span></button>
+    <button class="opt" onclick="sel(this,'q3','B')"><span class="obadge">b</span><span class="otext">The teacher should immediately and briefly correct the form, since this is a controlled Practice stage focused on accuracy, not a free-fluency task.</span></button>
+    <button class="opt" onclick="sel(this,'q3','C')"><span class="obadge">c</span><span class="otext">The teacher should wait until the end of the school year to point out the mistake.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','B',3)">Check answer</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">A diferencia de las tareas de fluidez, en la etapa de <strong>Practice</strong> del modelo PPP el objetivo es la precisión (<em>accuracy</em>): el docente SÍ debe corregir errores gramaticales de forma inmediata y breve, porque el foco de la actividad es justamente consolidar la forma correcta. La opción <strong>a</strong> confunde la regla de &ldquo;no corregir en vivo&rdquo;, que aplica solo a tareas de fluidez, no a etapas de práctica controlada. La opción <strong>c</strong> retrasa innecesariamente una corrección que es pedagógicamente pertinente en este momento. <strong>(Harmer, 2007)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- Q4 (Pregunta 19) -->
+<div class="qcard" id="q4">
+  <div class="situation">
+    <div class="situation-label">Situation (continued) &mdash; Mrs. Solano&rsquo;s PPP lesson</div>
+    <p>Following the same PPP lesson, Mrs. Solano moves to the <strong>Production</strong> stage. She asks students to work in groups and talk freely about what they would have done differently in a real-life mistake they once made, using the third conditional whenever it feels natural.</p>
+    <p>While students are talking, she notices several errors with the third conditional, but she only takes notes without interrupting.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 19</p>
+    <p class="qstem">Why is Mrs. Solano&rsquo;s decision <strong>NOT</strong> to interrupt appropriate at this stage?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q4','A')"><span class="obadge">a</span><span class="otext">Because at the Production stage the priority is fluency and free communication, so interrupting to correct grammar would break the flow of speech and increase anxiety.</span></button>
+    <button class="opt" onclick="sel(this,'q4','B')"><span class="obadge">b</span><span class="otext">Because grammar mistakes are not important at any stage of a lesson.</span></button>
+    <button class="opt" onclick="sel(this,'q4','C')"><span class="obadge">c</span><span class="otext">Because the students already know the third conditional perfectly, so there is nothing to correct.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','A',4)">Check answer</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">En la etapa de <strong>Production</strong>, el foco cambia de precisión a fluidez: los estudiantes deben poder comunicarse libremente sin temor a ser interrumpidos por errores gramaticales. La estrategia correcta de la docente es tomar notas para dar retroalimentación diferida (<em>delayed feedback</em>) al final de la actividad, tal como recomienda la Clave MINEDU, en vez de corregir en vivo. <strong>(Harmer, 2007)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- Q5 (Pregunta 20) -->
+<div class="qcard" id="q5">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer question 20</div>
+    <p>Sergio organizes a class debate on the question &ldquo;Should homework be banned?&rdquo;. He divides the class into two teams and gives each team time to prepare arguments. During the debate, one team only repeats <em>&ldquo;Homework is bad because it is bad&rdquo;</em> without giving any real justification.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 20</p>
+    <p class="qstem">Which of the following feedback should Sergio give to help this team argue more effectively?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q5','A')"><span class="obadge">a</span><span class="otext">&ldquo;Speak louder and faster so the other team cannot interrupt you.&rdquo;</span></button>
+    <button class="opt" onclick="sel(this,'q5','B')"><span class="obadge">b</span><span class="otext">&ldquo;Support your opinion with specific reasons and, if possible, examples or evidence, instead of just repeating the same statement.&rdquo;</span></button>
+    <button class="opt" onclick="sel(this,'q5','C')"><span class="obadge">c</span><span class="otext">&ldquo;Make sure you pronounce every word correctly before the next round.&rdquo;</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','B',5)">Check answer</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="showFinal()">See results &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>b</strong> apunta directamente al núcleo de la argumentación: sostener una postura con razones concretas y evidencia, en vez de simplemente repetir una afirmación sin sustento. Las opciones <strong>a</strong> y <strong>c</strong> se refieren a fluidez y pronunciación (<em>accuracy</em>), pero no resuelven el problema real, que es la ausencia de argumentos justificados. <strong>(Bailey, 2005)</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <div class="fscore" id="fscore">— / 5</div>
+  <div class="flbl">Final result &middot; Exercises Class 16 &middot; Questions 16&ndash;20</div>
+  <div class="fmsg" id="fmsg"></div>
+  <div class="fgrid">
+    <div><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correct</div></div>
+    <div><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrect</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Try again</button>
+</div>
+
+</main>
+
+<script>
+const ans={};
+const cor={q1:"B",q2:"B",q3:"B",q4:"A",q5:"B"};
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,correct,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  const isOk=ch===correct;
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim().toUpperCase();
+    if(l===correct) o.classList.add("cor");
+    else if(l===ch&&!isOk) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  rb.textContent=isOk?"✓ Correct":"✗ Incorrect";
+  rb.className="rbadge "+(isOk?"ok":"fail");
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  document.getElementById("d"+n).className="dot "+(isOk?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/5*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Question "+n+" of 5";
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completed";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=5-s,pct=Math.round(s/5*100);
+  document.getElementById("fscore").textContent=s+" / 5";
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const msgs=["Conviene repasar Contextual Adaptation, Accuracy y Argumentation antes del examen.","Buen intento. Refuerza los conceptos donde te equivocaste.","Muy buen resultado. Repasa las preguntas que fallaste.","¡Puntaje perfecto! Has completado las 20 preguntas de la Parte II."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  for(let i=1;i<=5;i++){
+    const c=document.getElementById("q"+i);
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  }
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  document.getElementById("pfill").style.width="20%";
+  document.getElementById("plbl").textContent="Question 1 of 5";
+  document.getElementById("ppct").textContent="20%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
